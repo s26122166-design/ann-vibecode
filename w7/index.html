@@ -27,7 +27,6 @@
       --neon-purple: #c026d3;
     }
 
-    /* 修正：將原本誤寫的 '-' 改回萬用字元 '*' */
     * {
       box-sizing: border-box;
       font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -51,15 +50,6 @@
       width: 100vw;
       z-index: 1;
       background-color: #111613;
-    }
-
-    /* 隱藏橫向標籤列捲軸但保留滑動功能 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
     }
 
     /* 日系森系露營風暗色質感面板 */
@@ -255,59 +245,33 @@
     </div>
   </div>
 
-  <!-- 3A. 頂部懸浮控制列（含搜尋框與好友篩選標籤列） -->
-  <header id="topBar" class="hidden fixed top-3 left-3 right-3 z-30 flex flex-col gap-2 camp-panel rounded-2xl px-3.5 py-2.5">
-    <!-- 第一列：標題、房號、邀請連結 -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="text-xl shrink-0">🏕️</span>
-        <div class="min-w-0">
-          <div class="text-xs font-black text-[#f4f0e8] truncate">校園美食自拍牆</div>
-          <div class="flex items-center gap-2 text-[11px] text-[#9eb3a3] truncate">
-            <span class="px-1.5 py-0.5 rounded bg-[#212e25] border border-[#3a5040] text-[#b8e0c0] font-bold">
-              房號: <span id="displayRoomCode">-</span>
-            </span>
-            <span class="truncate">👤 <span id="displayUserName">-</span></span>
-          </div>
+  <!-- 3A. 頂部懸浮控制列 -->
+  <header id="topBar" class="hidden fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 camp-panel rounded-2xl px-4 py-2.5">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="text-xl shrink-0">🏕️</span>
+      <div class="min-w-0">
+        <div class="text-xs font-black text-[#f4f0e8] truncate">校園美食自拍牆</div>
+        <div class="flex items-center gap-2 text-[11px] text-[#9eb3a3] truncate">
+          <span class="px-1.5 py-0.5 rounded bg-[#212e25] border border-[#3a5040] text-[#b8e0c0] font-bold">
+            房號: <span id="displayRoomCode">-</span>
+          </span>
+          <span class="truncate">👤 <span id="displayUserName">-</span></span>
         </div>
       </div>
-
-      <button
-        id="btnCopyInvite"
-        type="button"
-        class="btn-neon shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
-      >
-        <span>🔗</span>
-        <span>複製邀請連結</span>
-      </button>
     </div>
 
-    <!-- 第二列：美食留言關鍵字搜尋框 -->
-    <div class="relative flex items-center">
-      <span class="absolute left-3 text-xs text-[#7c9482] pointer-events-none">🔍</span>
-      <input
-        id="searchInput"
-        type="text"
-        placeholder="搜尋美食留言或好友（例如：拉麵、抹茶、好喝）..."
-        class="w-full pl-8 pr-16 py-1.5 rounded-xl bg-[#0b0e0c]/90 border border-[#3a5040] text-xs text-[#f4f0e8] placeholder-[#5e7063] focus:outline-none focus:border-[#ff2a85] transition"
-      />
-      <button
-        id="btnClearSearch"
-        type="button"
-        class="hidden absolute right-2 px-2 py-0.5 rounded-md bg-[#212e25] hover:bg-[#2f4034] text-[10px] font-bold text-[#b8e0c0] cursor-pointer"
-      >
-        清除
-      </button>
-    </div>
-
-    <!-- 第三列：依好友暱稱篩選動態標籤列 -->
-    <div id="userFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-      <!-- 由 JS 動態產生「全部」與各好友標籤 -->
-    </div>
+    <button
+      id="btnCopyInvite"
+      type="button"
+      class="btn-neon shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+    >
+      <span>🔗</span>
+      <span>複製邀請連結</span>
+    </button>
   </header>
 
-  <!-- 提示小橫幅（配合頂部控制列高度下移） -->
-  <div id="coordHint" class="hidden fixed top-[154px] left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-[#121814]/90 border border-[#3a5040] text-[11px] text-[#b9c9bc] shadow-lg pointer-events-none whitespace-nowrap">
+  <!-- 提示小橫幅 -->
+  <div id="coordHint" class="hidden fixed top-[74px] left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-[#121814]/90 border border-[#3a5040] text-[11px] text-[#b9c9bc] shadow-lg pointer-events-none whitespace-nowrap">
     📍 點擊地圖任意處可手動微調打卡位置
   </div>
 
@@ -415,13 +379,9 @@
 
     let currentUserName = "";
     let currentRoomCode = "";
-    let currentLat = 22.7725;
+    let currentLat = 22.7725; // 預設初始座標（定位成功後自動更新）
     let currentLng = 120.4025;
     let selfieBase64 = "";
-
-    let allRoomPins = [];          // 儲存房間內完整打卡資料
-    let selectedUserFilter = "ALL"; // 目前選擇的好友篩選（"ALL" 或指定暱稱）
-    let searchKeyword = "";         // 目前搜尋關鍵字
 
     let lastPinsSignature = "";
     let activeCarouselInterval = null;
@@ -437,10 +397,6 @@
     const bottomBar = document.getElementById("bottomBar");
     const displayRoomCode = document.getElementById("displayRoomCode");
     const displayUserName = document.getElementById("displayUserName");
-
-    const searchInput = document.getElementById("searchInput");
-    const btnClearSearch = document.getElementById("btnClearSearch");
-    const userFilterBar = document.getElementById("userFilterBar");
 
     const btnCopyInvite = document.getElementById("btnCopyInvite");
     const btnLocate = document.getElementById("btnLocate");
@@ -509,15 +465,17 @@
         zoomControl: false
       });
 
+      // 嚴格使用 OpenStreetMap 官方圖磚
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
 
-      L.control.zoom({ position: "bottomright" }).addTo(map);
+      L.control.zoom({ position: "topright" }).addTo(map);
 
       pinLayerGroup = L.layerGroup().addTo(map);
 
+      // 建立目前打卡位置脈衝游標
       const cursorIcon = L.divIcon({
         className: "",
         html: '<div class="user-cursor-dot"></div>',
@@ -529,11 +487,13 @@
         zIndexOffset: 500
       }).addTo(map);
 
+      // 點擊地圖任意位置手動微調打卡座標
       map.on("click", (e) => {
         updateUserPosition(e.latlng.lat, e.latlng.lng, false);
         showToast(`📍 已手動微調打卡座標 (${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)})`, 2000);
       });
 
+      // Popup 關閉時清除自動輪播計時器
       map.on("popupclose", () => {
         if (activeCarouselInterval) {
           clearInterval(activeCarouselInterval);
@@ -585,129 +545,32 @@
       currentRoomCode = roomVal;
       localStorage.setItem("snapmap_username", currentUserName);
 
+      // 更新網址參數但不重新整理頁面
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("room", currentRoomCode);
       window.history.replaceState({}, "", newUrl.toString());
 
+      // 更新頂部資訊列
       displayRoomCode.textContent = currentRoomCode;
       displayUserName.textContent = currentUserName;
 
+      // 隱藏登入遮罩並顯示控制列
       loginModal.classList.add("hidden");
       topBar.classList.remove("hidden");
       coordHint.classList.remove("hidden");
       bottomBar.classList.remove("hidden");
 
+      // 技術避坑 #1：初始化地圖並呼叫 map.invalidateSize() 避免灰屏
       initMap();
       setTimeout(() => {
         map.invalidateSize();
       }, 100);
 
-      renderUserFilterChips();
+      // 定位並啟動每 5 秒自動同步
       locateUserGPS(true);
       fetchRoomPins();
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(fetchRoomPins, 5000);
-    });
-
-    // =========================================================================
-    // 好友暱稱篩選標籤列 & 留言搜尋框邏輯
-    // =========================================================================
-    function renderUserFilterChips() {
-      // 統計每位好友的打卡次數
-      const userCounts = new Map();
-      allRoomPins.forEach((pin) => {
-        const name = (pin.userName || "露營客").trim();
-        userCounts.set(name, (userCounts.get(name) || 0) + 1);
-      });
-
-      // 若目前篩選的使用者已不存在，自動重設為 ALL
-      if (selectedUserFilter !== "ALL" && !userCounts.has(selectedUserFilter)) {
-        selectedUserFilter = "ALL";
-      }
-
-      userFilterBar.innerHTML = "";
-
-      // 建立「全部」標籤
-      const allChip = createFilterChip(
-        "ALL",
-        `🏕️ 全部 (${allRoomPins.length})`,
-        selectedUserFilter === "ALL"
-      );
-      userFilterBar.appendChild(allChip);
-
-      // 建立各好友標籤
-      userCounts.forEach((count, name) => {
-        const isMe = name === currentUserName;
-        const label = `${isMe ? "⭐" : "👤"} ${name} (${count})`;
-        const chip = createFilterChip(name, label, selectedUserFilter === name);
-        userFilterBar.appendChild(chip);
-      });
-    }
-
-    function createFilterChip(filterKey, labelText, isActive) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = labelText;
-      btn.className = isActive
-        ? "shrink-0 px-3 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-[#ff2a85] to-[#c026d3] text-white border border-[#ff8cc6]/60 shadow-md cursor-pointer transition"
-        : "shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-[#1a241d] hover:bg-[#253329] text-[#b9c9bc] border border-[#3a5040] cursor-pointer transition";
-
-      btn.addEventListener("click", () => {
-        selectedUserFilter = filterKey;
-        renderUserFilterChips();
-        applyFiltersAndRenderMap(true);
-      });
-
-      return btn;
-    }
-
-    function applyFiltersAndRenderMap(notifyCount = false) {
-      const kw = searchKeyword.trim().toLowerCase();
-
-      const filteredPins = allRoomPins.filter((pin) => {
-        const pinUser = (pin.userName || "露營客").trim();
-        const pinCaption = (pin.caption || "").toLowerCase();
-
-        // 1. 好友篩選條件
-        const matchUser = selectedUserFilter === "ALL" || pinUser === selectedUserFilter;
-
-        // 2. 關鍵字搜尋條件（比對留言內容與好友暱稱）
-        const matchKeyword =
-          !kw ||
-          pinCaption.includes(kw) ||
-          pinUser.toLowerCase().includes(kw);
-
-        return matchUser && matchKeyword;
-      });
-
-      renderClusteredPins(filteredPins);
-
-      if (notifyCount) {
-        if (filteredPins.length === 0) {
-          showToast("🔍 找不到符合條件的美食打卡紀錄", 2000);
-        } else {
-          showToast(`✨ 顯示 ${filteredPins.length} 筆美食自拍足跡`, 1600);
-        }
-      }
-    }
-
-    // 搜尋框即時監聽
-    searchInput.addEventListener("input", (e) => {
-      searchKeyword = e.target.value;
-      if (searchKeyword.trim().length > 0) {
-        btnClearSearch.classList.remove("hidden");
-      } else {
-        btnClearSearch.classList.add("hidden");
-      }
-      applyFiltersAndRenderMap(false);
-    });
-
-    btnClearSearch.addEventListener("click", () => {
-      searchInput.value = "";
-      searchKeyword = "";
-      btnClearSearch.classList.add("hidden");
-      applyFiltersAndRenderMap(false);
-      searchInput.focus();
     });
 
     // =========================================================================
@@ -799,7 +662,6 @@
       try {
         const response = await fetch(GAS_API_URL, {
           method: "POST",
-          redirect: "follow",
           body: JSON.stringify({
             action: "checkin",
             room: currentRoomCode,
@@ -846,9 +708,7 @@
         if (signature === lastPinsSignature) return;
         lastPinsSignature = signature;
 
-        allRoomPins = data.pins;
-        renderUserFilterChips();
-        applyFiltersAndRenderMap(false);
+        renderClusteredPins(data.pins);
       } catch (err) {
         console.warn("同步房間資料失敗:", err);
       }
@@ -947,6 +807,7 @@
         const container = document.createElement("div");
         container.className = "flex flex-col select-none bg-[#141b16] text-[#f4f0e8]";
 
+        // 阻擋點擊與滾動事件穿透至地圖底層
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
 
