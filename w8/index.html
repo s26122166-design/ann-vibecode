@@ -3,125 +3,263 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>聖誕願望樹 — 森林露營營地</title>
+  <title>願望樹</title>
   <style>
     :root {
-      --bg-deep: #0b2218;
-      --bg-card: rgba(20, 48, 35, 0.88);
-      --bg-cream: #fdf6e7;
-      --gold: #f5c85b;
-      --gold-dark: #c9972c;
-      --text-light: #f8f3e6;
-      --text-muted: #b8c9bf;
-      --border-soft: rgba(245, 200, 91, 0.32);
+      --bg-night: #0d1512;
+      --bg-card: #16241e;
+      --bg-cream: #fbf5e9;
+      --gold: #f4d06f;
+      --gold-dark: #c9a13b;
+      --green-main: #214e3a;
+      --text-light: #f6f2e8;
+      --text-muted: #b6c2ba;
+      --border-soft: rgba(244, 208, 111, 0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(circle at top, #173f2d 0%, #0b2218 65%, #07160f 100%);
+      background: #0a0f0d;
       color: var(--text-light);
       min-height: 100vh;
-      overflow-x: hidden;
       display: flex;
       justify-content: center;
+      overflow-x: hidden;
     }
 
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
+    .app {
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
-      padding: 18px 14px 40px;
+      padding: 20px 14px 48px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .brand-header {
+    .page { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.25s ease; }
+    .page.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 標題區 */
+    .hero {
       text-align: center;
-      padding: 6px 8px 2px;
+      padding: 18px 8px 6px;
     }
-    .brand-header h1 {
-      font-size: 26px;
+    .hero h1 {
+      font-size: 32px;
       color: var(--gold);
-      letter-spacing: 2px;
-      text-shadow: 0 2px 10px rgba(245, 200, 91, 0.35);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
     }
-    .brand-header p {
-      font-size: 13px;
+    .hero p {
+      font-size: 14px;
       color: var(--text-muted);
-      margin-top: 4px;
     }
 
+    /* 卡片 */
     .card {
       background: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       border-radius: 18px;
-      padding: 14px 12px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      padding: 16px 14px;
+    }
+    .cream-card {
+      background: var(--bg-cream);
+      color: #2b241c;
+      border: 2px solid #e4cfa3;
     }
 
+    /* 第 1 頁並排選項 */
+    .home-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .choice-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .choice-card:active { transform: scale(0.97); }
+    .choice-card:hover { border-color: var(--gold); }
+    .choice-icon { font-size: 32px; margin-bottom: 8px; }
+    .choice-title { font-size: 17px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+    .choice-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    .flow-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(244, 208, 111, 0.25);
+    }
+
+    /* 表單元件 */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      margin-top: 12px;
+      color: var(--gold);
+    }
+    .cream-card label { color: #3d2c19; }
+    label:first-child { margin-top: 0; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    .cream-card textarea {
+      background: #fff;
+      color: #2b241c;
+      border-color: #d8c29a;
+      resize: none;
+      min-height: 82px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      margin-top: 14px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #f8d878, #d4a63a); color: #241907; }
+    .btn-green { background: #265942; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-outline { background: transparent; color: var(--text-light); border: 1px solid var(--border-soft); }
+
+    /* 代碼顯示盒 */
+    .created-code-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px solid var(--gold);
+      text-align: center;
+    }
+    .created-code-box.show { display: block; }
+    .created-code-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 6px;
+      margin: 6px 0;
+    }
+
+    /* 房間資訊列 */
     .room-banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
+      padding: 12px 14px;
     }
-    .room-banner .welcome { font-size: 12px; color: var(--gold); }
-    .room-banner .rname { font-size: 18px; font-weight: 700; margin-top: 2px; }
-    .code-badge {
-      background: rgba(11, 34, 24, 0.85);
+    .room-welcome { font-size: 12px; color: var(--gold); }
+    .room-title { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .code-pill {
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid var(--gold);
       border-radius: 12px;
       padding: 6px 12px;
       text-align: center;
-      cursor: pointer;
     }
-    .code-badge span { display: block; font-size: 10px; color: var(--text-muted); }
-    .code-badge strong { font-size: 18px; color: var(--gold); letter-spacing: 2px; }
+    .code-pill span { display: block; font-size: 10px; color: var(--text-muted); }
+    .code-pill strong { font-size: 18px; color: var(--gold); letter-spacing: 2px; }
 
-    /* 聖誕樹舞台 */
+    /* 顏色與圖案選擇 */
+    .picker-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 12px 0 8px;
+      color: #3d2c19;
+    }
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .color-chip {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 7px 3px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: #333;
+    }
+    .color-chip.selected { border-color: #2b241c; transform: translateY(-2px); }
+    .color-dot { width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 4px; }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .icon-chip {
+      border: 2px solid #e4cfa3;
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 22px;
+    }
+    .icon-chip span { display: block; font-size: 11px; color: #4a3723; margin-top: 2px; }
+    .icon-chip.selected { border-color: var(--gold-dark); background: #fff3c9; transform: translateY(-2px); }
+
+    /* 手繪水彩風聖誕樹區（深黑夜空、黃色光點、深綠胖樹、白雪、暖黃星、無禮物盒無燈串） */
     .tree-stage {
       position: relative;
       width: 100%;
-      height: 410px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      overflow: hidden;
       border-radius: 20px;
-      background: radial-gradient(circle at 50% 30%, rgba(44, 110, 79, 0.32), rgba(7, 22, 15, 0.6));
-      border: 1.5px solid var(--border-soft);
+      overflow: hidden;
+      background: #080b0e;
+      border: 1.5px solid rgba(244, 208, 111, 0.25);
     }
     .tree-svg {
-      width: 310px;
-      height: 390px;
-      z-index: 1;
+      display: block;
+      width: 100%;
+      height: auto;
     }
-    .twinkle {
-      animation: twinkleAnim 1.8s infinite alternate;
+    .star-twinkle {
+      animation: starPulse 2.4s ease-in-out infinite alternate;
     }
-    @keyframes twinkleAnim {
-      from { opacity: 0.35; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1.15); }
+    @keyframes starPulse {
+      from { opacity: 0.35; }
+      to { opacity: 1; }
     }
     .ornaments-layer {
       position: absolute;
       inset: 0;
-      z-index: 2;
       pointer-events: none;
     }
     .ornament-item {
@@ -132,144 +270,33 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      max-width: 72px;
+      max-width: 78px;
       transition: transform 0.15s ease;
     }
-    .ornament-item:hover { transform: translate(-50%, -55%) scale(1.12); z-index: 5; }
+    .ornament-item:hover { transform: translate(-50%, -55%) scale(1.1); z-index: 5; }
     .ornament-bubble {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      font-size: 18px;
       border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
     }
     .ornament-label {
       margin-top: 2px;
-      background: rgba(11, 34, 24, 0.85);
+      background: rgba(10, 15, 13, 0.88);
       color: #fff8e7;
       font-size: 10px;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 8px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 68px;
-      border: 1px solid rgba(245, 200, 91, 0.4);
-    }
-
-    /* 寫願望卡片 */
-    .cream-card {
-      background: var(--bg-cream);
-      color: #2c241b;
-      border: 2px solid #e6cfa0;
-    }
-    .cream-card label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #3f2b16;
-      margin-bottom: 5px;
-      margin-top: 10px;
-    }
-    .cream-card label:first-child { margin-top: 0; }
-
-    .cream-card input[type="text"],
-    .cream-card textarea {
-      width: 100%;
-      border-radius: 12px;
-      border: 1.5px solid #d8c29d;
-      background: #fff;
-      color: #2c241b;
-      padding: 9px 10px;
-      font-size: 14px;
-      outline: none;
-    }
-    .cream-card textarea {
-      resize: none;
-      min-height: 76px;
-    }
-
-    .picker-title {
-      font-size: 13px;
-      font-weight: 700;
-      margin: 12px 0 8px;
-      color: #3f2b16;
-    }
-    .color-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-    .color-chip {
-      border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #fff;
-      color: #333;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    .color-chip.selected {
-      border-color: #2c241b;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-    }
-    .color-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      margin: 0 auto 4px;
-    }
-
-    .icon-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .icon-chip {
-      border: 2px solid #e6d4b3;
-      background: #fff;
-      border-radius: 12px;
-      padding: 8px 4px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 22px;
-    }
-    .icon-chip span {
-      display: block;
-      font-size: 11px;
-      color: #4a3723;
-      margin-top: 2px;
-    }
-    .icon-chip.selected {
-      border-color: #c9972c;
-      background: #fff2c6;
-      transform: translateY(-2px);
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease;
-      margin-top: 12px;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-gold {
-      background: linear-gradient(135deg, #f8d46c, #dca532);
-      color: #241908;
-      box-shadow: 0 4px 12px rgba(245, 200, 91, 0.3);
+      max-width: 74px;
+      border: 1px solid rgba(244, 208, 111, 0.4);
     }
 
     /* 願望清單 */
@@ -284,7 +311,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       border-radius: 12px;
       padding: 9px 10px;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -298,16 +325,16 @@
       justify-content: center;
       flex-shrink: 0;
       font-size: 16px;
-      border: 1.5px solid rgba(255,255,255,0.7);
+      border: 1.5px solid #fff;
     }
     .wish-meta { font-size: 12px; color: var(--gold); font-weight: 700; }
     .wish-text { font-size: 13px; color: var(--text-light); margin-top: 2px; word-break: break-word; }
 
-    /* 彈窗 */
+    /* 彈窗與提示 */
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.7);
       display: none;
       align-items: center;
       justify-content: center;
@@ -319,7 +346,7 @@
       width: 100%;
       max-width: 320px;
       background: var(--bg-cream);
-      color: #2c241b;
+      color: #2b241c;
       border-radius: 20px;
       padding: 20px 18px;
       text-align: center;
@@ -329,13 +356,12 @@
     .modal-author { font-size: 13px; color: #8c6223; font-weight: 700; }
     .modal-text { font-size: 16px; margin: 12px 0 16px; line-height: 1.5; }
 
-    /* Toast */
     #toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(15, 38, 27, 0.95);
+      background: rgba(16, 26, 22, 0.96);
       color: #fff8e7;
       border: 1px solid var(--gold);
       padding: 10px 18px;
@@ -345,89 +371,189 @@
       pointer-events: none;
       transition: all 0.25s ease;
       z-index: 100;
+      white-space: nowrap;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .sync-status {
+      font-size: 11px;
+      text-align: center;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
-  <canvas id="snow-canvas"></canvas>
-
-  <main class="app-shell">
-    <!-- 標題與固定房間代碼 -->
-    <div class="brand-header">
-      <h1>🎄 聖誕願望樹</h1>
-      <p>溫暖露營夜空 · 一起掛上你的冬日心願</p>
-    </div>
-
-    <div class="card room-banner">
-      <div>
-        <div class="welcome">歡迎來到營地</div>
-        <div class="rname" id="room-name-display">聖誕露營小屋</div>
+  <main class="app">
+    <!-- 第 1 頁：首頁 -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <h1>願望樹</h1>
+        <p>把你的祝福，掛到聖誕樹上吧！</p>
       </div>
-      <div class="code-badge" id="btn-copy-code" title="點擊複製代碼">
-        <span>點擊複製代碼</span>
-        <strong id="room-code-display">2512</strong>
+
+      <div class="home-choices">
+        <div class="choice-card" id="go-create-page">
+          <div class="choice-icon">🏕️</div>
+          <div class="choice-title">創建房間</div>
+          <div class="choice-desc">我是房主<br />開一個新房間</div>
+        </div>
+        <div class="choice-card" id="go-join-page">
+          <div class="choice-icon">🎄</div>
+          <div class="choice-title">加入房間</div>
+          <div class="choice-desc">我是朋友<br />進來寫願望</div>
+        </div>
       </div>
-    </div>
 
-    <!-- 聖誕樹舞台 -->
-    <div class="tree-stage">
-      <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
-        <rect x="138" y="325" width="44" height="50" rx="6" fill="#6b4226" />
-        <polygon points="160,175 25,332 295,332" fill="#134e32" />
-        <polygon points="160,125 50,262 270,262" fill="#18603e" />
-        <polygon points="160,78 78,195 242,195" fill="#1f754c" />
-        <polygon points="160,36 105,126 215,126" fill="#278c5c" />
-        <polygon points="160,8 167,25 186,25 171,36 177,53 160,42 143,53 149,36 134,25 153,25" fill="#ffd86b" stroke="#c9972c" stroke-width="1.5" />
+      <div class="flow-note">
+        房主創建 → 拿到房間代碼 → 分享給朋友 → 朋友用代碼加入
+      </div>
+      <div class="sync-status" id="sync-status">正在連線雲端...</div>
+    </section>
 
-        <circle class="twinkle" cx="135" cy="108" r="4.5" fill="#ffe066" style="animation-delay:0s" />
-        <circle class="twinkle" cx="184" cy="112" r="4.5" fill="#ff9bb3" style="animation-delay:0.4s" />
-        <circle class="twinkle" cx="118" cy="176" r="5" fill="#7bdff2" style="animation-delay:0.7s" />
-        <circle class="twinkle" cx="204" cy="172" r="5" fill="#ffe066" style="animation-delay:0.2s" />
-        <circle class="twinkle" cx="160" cy="158" r="4.5" fill="#cdb4db" style="animation-delay:0.9s" />
-        <circle class="twinkle" cx="95" cy="245" r="5" fill="#ff9bb3" style="animation-delay:0.5s" />
-        <circle class="twinkle" cx="226" cy="240" r="5" fill="#7bdff2" style="animation-delay:1.1s" />
-        <circle class="twinkle" cx="152" cy="228" r="4.5" fill="#ffe066" style="animation-delay:0.3s" />
-        <circle class="twinkle" cx="72" cy="312" r="5" fill="#cdb4db" style="animation-delay:0.6s" />
-        <circle class="twinkle" cx="248" cy="315" r="5" fill="#ff9bb3" style="animation-delay:1s" />
-        <circle class="twinkle" cx="188" cy="298" r="5" fill="#ffe066" style="animation-delay:0.8s" />
+    <!-- 第 2 頁：創建房間 -->
+    <section id="page-create" class="page">
+      <div class="card">
+        <h2 style="font-size:18px; color:var(--gold); text-align:center; margin-bottom:10px;">創建房間</h2>
+        <label for="create-nick">你的暱稱</label>
+        <input id="create-nick" type="text" maxlength="10" placeholder="例如：小鹿" />
+        <label for="create-room-name">房間名稱</label>
+        <input id="create-room-name" type="text" maxlength="16" placeholder="例如：聖誕露營夜" />
+        <button id="btn-create-room" class="btn btn-gold">創建房間</button>
 
-        <rect x="65" y="342" width="44" height="34" rx="4" fill="#d94f5c" />
-        <rect x="83" y="342" width="8" height="34" fill="#ffd86b" />
-        <rect x="65" y="355" width="44" height="7" fill="#ffd86b" />
+        <div class="created-code-box" id="created-code-box">
+          <div style="font-size:12px; color:var(--text-muted);">你的 4 位數房間代碼</div>
+          <div class="created-code-num" id="created-code-num">0000</div>
+          <button id="btn-enter-created" class="btn btn-green" style="margin-top:8px;">進入我的房間</button>
+        </div>
 
-        <rect x="206" y="338" width="48" height="38" rx="4" fill="#4b89dc" />
-        <rect x="226" y="338" width="8" height="38" fill="#fff2c6" />
-        <rect x="206" y="353" width="48" height="7" fill="#fff2c6" />
+        <button class="btn btn-outline" id="btn-create-back">回到首頁</button>
+      </div>
+    </section>
 
-        <rect x="115" y="350" width="32" height="26" rx="4" fill="#f5c85b" />
-        <rect x="128" y="350" width="6" height="26" fill="#d94f5c" />
-      </svg>
-      <div class="ornaments-layer" id="ornaments-layer"></div>
-    </div>
+    <!-- 第 2 頁：加入房間 -->
+    <section id="page-join" class="page">
+      <div class="card">
+        <h2 style="font-size:18px; color:var(--gold); text-align:center; margin-bottom:10px;">加入房間</h2>
+        <label for="join-nick">你的暱稱</label>
+        <input id="join-nick" type="text" maxlength="10" placeholder="例如：阿玉" />
+        <label for="join-code">4 位數房間代碼</label>
+        <input id="join-code" type="text" maxlength="4" inputmode="numeric" placeholder="輸入朋友分享的代碼" />
+        <button id="btn-join-room" class="btn btn-gold">加入房間</button>
+        <button class="btn btn-outline" id="btn-join-back">回到首頁</button>
+      </div>
+    </section>
 
-    <!-- 寫願望區 -->
-    <div class="card cream-card">
-      <label for="nick-input">1. 你的暱稱</label>
-      <input id="nick-input" type="text" placeholder="例如：小鹿、阿玉" maxlength="10" />
+    <!-- 第 3 頁：寫願望區 + 手繪水彩風聖誕樹區 -->
+    <section id="page-room" class="page">
+      <div class="card room-banner">
+        <div>
+          <div class="room-welcome" id="room-welcome">歡迎你</div>
+          <div class="room-title" id="room-name-display">聖誕小屋</div>
+        </div>
+        <div class="code-pill">
+          <span>房間代碼</span>
+          <strong id="room-code-display">0000</strong>
+        </div>
+      </div>
 
-      <label for="wish-input">2. 寫下你的聖誕願望</label>
-      <textarea id="wish-input" maxlength="60" placeholder="希望明年平安快樂、每天都睡到自然醒..."></textarea>
+      <!-- 寫願望區 -->
+      <div class="card cream-card">
+        <label for="wish-input">寫下你的聖誕願望</label>
+        <textarea id="wish-input" maxlength="60" placeholder="寫下你想掛到樹上的祝福..."></textarea>
 
-      <div class="picker-title">3. 選擇吊飾顏色</div>
-      <div class="color-row" id="color-picker"></div>
+        <div class="picker-title">選擇顏色</div>
+        <div class="color-row" id="color-picker"></div>
 
-      <div class="picker-title">4. 選擇聖誕圖案</div>
-      <div class="icon-grid" id="icon-picker"></div>
+        <div class="picker-title">選擇聖誕圖案</div>
+        <div class="icon-grid" id="icon-picker"></div>
 
-      <button id="btn-submit-wish" class="btn btn-gold">掛上我的願望 🎄</button>
-    </div>
+        <button id="btn-submit-wish" class="btn btn-gold">掛上我的願望</button>
+      </div>
 
-    <!-- 願望清單 -->
-    <div class="card">
-      <h2 style="font-size:15px; color:var(--gold); margin-bottom:8px;">願望清單 (<span id="wish-count">0</span>)</h2>
-      <div class="wish-list" id="wish-list"></div>
-    </div>
+      <!-- 手繪水彩風聖誕樹區 -->
+      <div class="tree-stage">
+        <svg class="tree-svg" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- 水彩邊緣毛茸茸質感濾鏡 -->
+            <filter id="watercolor" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <!-- 暖黃星光暈 -->
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe78a" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#f7cc59" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#f7cc59" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- 深黑夜空上的小黃色光點（星星） -->
+          <g fill="#f7dd88">
+            <circle class="star-twinkle" cx="38" cy="42" r="2" style="animation-delay:0.1s" />
+            <circle class="star-twinkle" cx="92" cy="28" r="1.5" style="animation-delay:0.8s" />
+            <circle class="star-twinkle" cx="142" cy="54" r="1.8" style="animation-delay:0.4s" />
+            <circle class="star-twinkle" cx="238" cy="36" r="2.1" style="animation-delay:1.2s" />
+            <circle class="star-twinkle" cx="298" cy="58" r="1.6" style="animation-delay:0.5s" />
+            <circle class="star-twinkle" cx="328" cy="108" r="2" style="animation-delay:0.9s" />
+            <circle class="star-twinkle" cx="26" cy="134" r="1.8" style="animation-delay:1.4s" />
+            <circle class="star-twinkle" cx="68" cy="168" r="1.4" style="animation-delay:0.3s" />
+            <circle class="star-twinkle" cx="304" cy="182" r="1.6" style="animation-delay:0.7s" />
+            <circle class="star-twinkle" cx="44" cy="248" r="1.7" style="animation-delay:1.1s" />
+            <circle class="star-twinkle" cx="322" cy="264" r="1.5" style="animation-delay:0.2s" />
+            <circle class="star-twinkle" cx="122" cy="92" r="1.3" style="animation-delay:1.5s" />
+            <circle class="star-twinkle" cx="256" cy="122" r="1.4" style="animation-delay:0.6s" />
+          </g>
+
+          <!-- 樹下大片空白白色雪地 -->
+          <path d="M-10,368 Q90,348 180,360 Q270,372 370,352 L370,470 L-10,470 Z" fill="#f7f9fb" filter="url(#watercolor)" />
+          <path d="M-10,382 Q120,368 220,380 Q300,388 370,374 L370,470 L-10,470 Z" fill="#ffffff" />
+
+          <!-- 粗短深咖啡色樹幹 -->
+          <path d="M158,318 C156,340 154,358 156,368 C170,372 190,372 204,368 C206,358 204,338 202,318 Z" fill="#4a311e" filter="url(#watercolor)" />
+
+          <!-- 圓圓胖胖 5 層波浪形深綠色聖誕樹（無禮物盒、無燈串） -->
+          <g filter="url(#watercolor)">
+            <!-- 第 5 層（最底層） -->
+            <path d="M180,224 C118,242 54,282 52,318 C50,336 96,344 134,336 C160,346 200,346 226,336 C264,344 310,336 308,318 C306,282 242,242 180,224 Z" fill="#173e2d" />
+            <!-- 第 4 層 -->
+            <path d="M180,176 C126,196 72,230 70,264 C68,280 108,288 142,280 C166,290 194,290 218,280 C252,288 292,280 290,264 C288,230 234,196 180,176 Z" fill="#1b4834" />
+            <!-- 第 3 層 -->
+            <path d="M180,134 C136,154 90,184 90,214 C90,230 124,236 150,228 C168,236 192,236 210,228 C236,236 270,230 270,214 C270,184 224,154 180,134 Z" fill="#1f533c" />
+            <!-- 第 2 層 -->
+            <path d="M180,96 C146,114 110,140 112,166 C113,180 140,186 160,180 C174,186 186,186 200,180 C220,186 247,180 248,166 C250,140 214,114 180,96 Z" fill="#235e44" />
+            <!-- 第 1 層（最頂層） -->
+            <path d="M180,62 C156,78 134,104 136,126 C138,138 158,142 180,138 C202,142 222,138 224,126 C226,104 204,78 180,62 Z" fill="#296b4d" />
+
+            <!-- 樹上的白色積雪（樹頂那塊最大塊） -->
+            <!-- 樹頂大塊積雪 -->
+            <path d="M180,60 C158,74 140,94 140,110 C152,118 164,106 176,114 C188,120 198,108 212,114 C220,108 220,94 212,82 C202,70 190,62 180,60 Z" fill="#ffffff" />
+            <!-- 第 2 層積雪 -->
+            <path d="M118,154 C128,166 144,162 154,156 C146,144 130,144 118,154 Z" fill="#f7f9fb" />
+            <path d="M210,156 C222,164 238,164 244,152 C232,142 216,144 210,156 Z" fill="#f7f9fb" />
+            <!-- 第 3 層積雪 -->
+            <path d="M100,204 C112,216 132,212 142,202 C130,192 112,194 100,204 Z" fill="#f7f9fb" />
+            <!-- 第 4 層積雪 -->
+            <path d="M226,252 C240,264 264,262 276,250 C264,240 242,240 226,252 Z" fill="#f7f9fb" />
+            <!-- 第 5 層積雪 -->
+            <path d="M72,306 C88,320 118,318 130,304 C114,294 88,294 72,306 Z" fill="#f7f9fb" />
+          </g>
+
+          <!-- 樹頂暖黃光暈五角星 -->
+          <circle cx="180" cy="48" r="34" fill="url(#starGlow)" />
+          <polygon points="180,26 186,41 202,42 190,52 194,68 180,59 166,68 170,52 158,42 174,41" fill="#ffd966" stroke="#f2b705" stroke-width="1.2" />
+        </svg>
+        <div class="ornaments-layer" id="ornaments-layer"></div>
+      </div>
+
+      <!-- 願望清單 -->
+      <div class="card">
+        <h2 style="font-size:15px; color:var(--gold); margin-bottom:10px;">願望清單（<span id="wish-count">0</span>）</h2>
+        <div class="wish-list" id="wish-list"></div>
+      </div>
+
+      <button id="btn-copy-code" class="btn btn-gold" style="margin-top:0;">複製房間代碼，分享給朋友</button>
+      <button id="btn-room-home" class="btn btn-outline" style="margin-top:0;">回到首頁</button>
+    </section>
   </main>
 
   <!-- 願望詳情彈窗 -->
@@ -435,17 +561,29 @@
     <div class="modal-box">
       <div class="modal-icon" id="modal-icon">⭐</div>
       <div class="modal-author" id="modal-author">小鹿的願望</div>
-      <div class="modal-text" id="modal-text">希望大家都平安健康！</div>
+      <div class="modal-text" id="modal-text"></div>
       <button class="btn btn-gold" id="btn-close-modal">關閉</button>
     </div>
   </div>
 
-  <div id="toast">已複製！</div>
+  <div id="toast"></div>
 
-  <script>
-    const FIXED_ROOM_CODE = '2512';          // Đổi số phòng cố định tại đây
-    const FIXED_ROOM_NAME = '聖誕露營小屋';   // Đổi tên phòng tại đây
-    const STORAGE_KEY = 'xmas_wish_tree_single_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 若獨立部署於自己的網站空間，將你的 Firebase 設定貼在此處即可
+    const CLOUD_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
 
     const COLORS = [
       { id: 'pink', name: '粉色', hex: '#f7a1b8' },
@@ -466,42 +604,32 @@
       { id: 'candle', emoji: '🕯️', name: '蠟燭' },
     ];
 
+    let db = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'wish-tree-app';
+    let unsubWishes = null;
+
     let state = {
+      nickname: '',
+      roomCode: '',
+      roomName: '',
       selectedColor: COLORS[0].id,
       selectedIcon: ICONS[0].id,
     };
 
-    document.getElementById('room-code-display').textContent = FIXED_ROOM_CODE;
-    document.getElementById('room-name-display').textContent = FIXED_ROOM_NAME;
-
-    function loadWishes() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return data[FIXED_ROOM_CODE] || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveWishes(wishes) {
-      let data = {};
-      try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
-      data[FIXED_ROOM_CODE] = wishes;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
+    const syncStatusEl = document.getElementById('sync-status');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
-    async function copyText(text, successMsg) {
+    async function copyText(text, msg) {
       try {
         await navigator.clipboard.writeText(text);
-        showToast(successMsg);
+        showToast(msg);
       } catch {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -511,8 +639,14 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast(successMsg);
+        showToast(msg);
       }
+    }
+
+    function goPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderPickers() {
@@ -546,23 +680,22 @@
     }
 
     function getRandomTreePos() {
-      const y = 24 + Math.random() * 54;
-      const spread = ((y - 18) / 62) * 32;
+      // 隨機分布在樹冠與下方雪地邊緣之間，避免遮擋頂星
+      const y = 24 + Math.random() * 48; // 24% ~ 72%
+      const spread = ((y - 16) / 58) * 30;
       const x = 50 + (Math.random() * 2 - 1) * spread;
       return { x: Math.round(x), y: Math.round(y) };
     }
 
-    function renderTreeAndList() {
-      const wishes = loadWishes();
+    function renderWishes(wishes) {
       const layer = document.getElementById('ornaments-layer');
       const list = document.getElementById('wish-list');
       document.getElementById('wish-count').textContent = wishes.length;
-
       layer.innerHTML = '';
       list.innerHTML = '';
 
       if (!wishes.length) {
-        list.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px;">樹上還沒有願望，快來掛上第一個吧！</div>';
+        list.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px;">目前還沒有願望，快來掛上第一個祝福吧！</div>';
         return;
       }
 
@@ -599,69 +732,142 @@
       });
     }
 
-    document.getElementById('btn-submit-wish').addEventListener('click', () => {
-      const nick = document.getElementById('nick-input').value.trim();
-      const text = document.getElementById('wish-input').value.trim();
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+    function wishesColRef(code) {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'rooms', code, 'wishes');
+    }
+
+    function enterRoomPage() {
+      document.getElementById('room-welcome').textContent = `歡迎你，${state.nickname}`;
+      document.getElementById('room-name-display').textContent = state.roomName;
+      document.getElementById('room-code-display').textContent = state.roomCode;
+      goPage('page-room');
+
+      if (unsubWishes) unsubWishes();
+      const q = query(wishesColRef(state.roomCode), orderBy('createdAt', 'asc'));
+      unsubWishes = onSnapshot(q, (snap) => {
+        const list = snap.docs.map(d => d.data());
+        renderWishes(list);
+      }, () => {
+        showToast('同步願望時發生錯誤');
+      });
+    }
+
+    async function initCloud() {
+      try {
+        const envConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const cfg = envConfig || (CLOUD_CONFIG.apiKey ? CLOUD_CONFIG : null);
+        if (!cfg) {
+          syncStatusEl.textContent = '尚未設定 Firebase 金鑰（請填入 CLOUD_CONFIG）';
+          return;
+        }
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        await signInAnonymously(auth);
+        db = getFirestore(app);
+        syncStatusEl.textContent = '● 雲端即時同步已就緒';
+      } catch (e) {
+        syncStatusEl.textContent = '雲端連線失敗，請檢查設定';
+      }
+    }
+
+    // 第 1 頁導覽
+    document.getElementById('go-create-page').addEventListener('click', () => {
+      document.getElementById('created-code-box').classList.remove('show');
+      goPage('page-create');
+    });
+    document.getElementById('go-join-page').addEventListener('click', () => goPage('page-join'));
+    document.getElementById('btn-create-back').addEventListener('click', () => goPage('page-home'));
+    document.getElementById('btn-join-back').addEventListener('click', () => goPage('page-home'));
+    document.getElementById('btn-room-home').addEventListener('click', () => {
+      if (unsubWishes) { unsubWishes(); unsubWishes = null; }
+      goPage('page-home');
+    });
+
+    // 創建房間
+    document.getElementById('btn-create-room').addEventListener('click', async () => {
+      if (!db) return showToast('尚未連線至雲端資料庫');
+      const nick = document.getElementById('create-nick').value.trim();
+      const rname = document.getElementById('create-room-name').value.trim();
       if (!nick) return showToast('請先輸入你的暱稱');
+      if (!rname) return showToast('請輸入房間名稱');
+
+      let code = '';
+      for (let i = 0; i < 8; i++) {
+        const candidate = String(Math.floor(1000 + Math.random() * 9000));
+        const snap = await getDoc(roomDocRef(candidate));
+        if (!snap.exists()) { code = candidate; break; }
+      }
+      if (!code) return showToast('產生代碼失敗，請再試一次');
+
+      await setDoc(roomDocRef(code), {
+        name: rname,
+        host: nick,
+        createdAt: serverTimestamp()
+      });
+
+      state.nickname = nick;
+      state.roomName = rname;
+      state.roomCode = code;
+      document.getElementById('created-code-num').textContent = code;
+      document.getElementById('created-code-box').classList.add('show');
+      showToast('房間建立成功！');
+    });
+
+    document.getElementById('btn-enter-created').addEventListener('click', enterRoomPage);
+
+    // 加入房間（找不到房間不自動建立假房間）
+    document.getElementById('btn-join-room').addEventListener('click', async () => {
+      if (!db) return showToast('尚未連線至雲端資料庫');
+      const nick = document.getElementById('join-nick').value.trim();
+      const code = document.getElementById('join-code').value.trim();
+      if (!nick) return showToast('請先輸入你的暱稱');
+      if (!/^\d{4}$/.test(code)) return showToast('請輸入正確的 4 位數代碼');
+
+      const snap = await getDoc(roomDocRef(code));
+      if (!snap.exists()) {
+        return showToast(`找不到房間代碼 ${code}，請確認後再試`);
+      }
+
+      const data = snap.data();
+      state.nickname = nick;
+      state.roomCode = code;
+      state.roomName = data.name || `房間 ${code}`;
+      enterRoomPage();
+    });
+
+    // 掛上願望
+    document.getElementById('btn-submit-wish').addEventListener('click', async () => {
+      if (!db) return showToast('尚未連線至雲端資料庫');
+      const text = document.getElementById('wish-input').value.trim();
       if (!text) return showToast('請先寫下你的願望喔');
 
-      const wishes = loadWishes();
       const pos = getRandomTreePos();
-      wishes.push({
-        author: nick,
+      await addDoc(wishesColRef(state.roomCode), {
+        author: state.nickname,
         text,
         color: state.selectedColor,
         icon: state.selectedIcon,
         x: pos.x,
         y: pos.y,
+        createdAt: serverTimestamp()
       });
-      saveWishes(wishes);
+
       document.getElementById('wish-input').value = '';
       showToast('願望已掛上聖誕樹！');
-      renderTreeAndList();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('btn-copy-code').addEventListener('click', () => {
-      copyText(FIXED_ROOM_CODE, `已複製房間代碼：${FIXED_ROOM_CODE}`);
+      copyText(state.roomCode, `已複製房間代碼：${state.roomCode}`);
     });
-
     document.getElementById('btn-close-modal').addEventListener('click', () => {
       document.getElementById('wish-modal').classList.remove('show');
     });
 
-    // 飄雪動畫
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let flakes = [];
-    function resizeSnow() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 45 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1.5 + Math.random() * 2.5,
-        s: 0.4 + Math.random() * 1.1,
-      }));
-    }
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.beginPath();
-      flakes.forEach(f => {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.s;
-        if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
-      });
-      ctx.fill();
-      requestAnimationFrame(drawSnow);
-    }
-    window.addEventListener('resize', resizeSnow);
-    resizeSnow();
-    drawSnow();
     renderPickers();
-    renderTreeAndList();
+    initCloud();
   </script>
 </body>
 </html>
