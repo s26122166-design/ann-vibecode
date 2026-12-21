@@ -262,7 +262,7 @@
 
       <!-- 溫暖小提示 -->
       <div class="bg-camp-dark/50 border border-camp-wood/30 rounded-2xl p-3.5 text-center text-xs text-camp-cream/75 leading-relaxed">
-        小提醒：資料會自動儲存在瀏覽器中，你可以先建立房間、複製代碼後分享給同一台裝置的朋友一起掛願望！
+        小提醒：已開啟多人即時同步！分享 4 位數房間代碼給朋友，大家就能在不同手機上一起把願望掛到同一棵聖誕樹上喔。
       </div>
     </section>
 
@@ -339,6 +339,7 @@
       <div id="tree-stage" class="relative w-full max-w-[360px] mx-auto my-2 select-none" style="aspect-ratio: 360 / 430;">
         <!-- 寫實立體松針聖誕樹 SVG（多層陰影、松針紋理、發光燈串、發光星星、枝葉積雪、真實投影） -->
         <svg viewBox="0 0 360 430" class="w-full h-full drop-shadow-2xl pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
             <radialGradient id="treeHalo" cx="50%" cy="42%" r="52%">
               <stop offset="0%" stop-color="#ffd97d" stop-opacity="0.3"/>
               <stop offset="45%" stop-color="#2a623d" stop-opacity="0.16"/>
@@ -517,75 +518,126 @@
           <g transform="translate(152, 369)" filter="url(#branchShadow)">
             <rect x="0" y="8" width="40" height="28" rx="4" fill="#457b9d"/>
             <rect x="20" y="8" width="20" height="28" rx="4" fill="#2d5570" opacity="0.45"/>
-            <rect x="-2" y="3" width="44" height="8" rx="3" fill="#5c93b5"/>
-            <rect x="17" y="3" width="6" height="33" fill="#fdf8ee"/>
-          </g>
-
-          <!-- 前景微亮雪花點綴 -->
-          <g fill="#ffffff" opacity="0.8">
-            <circle cx="48" cy="110" r="2.2"/>
-            <circle cx="312" cy="138" r="2.6"/>
-            <circle cx="62" cy="212" r="1.8"/>
-            <circle cx="298" cy="236" r="2.2"/>
-            <circle cx="118" cy="64" r="1.6"/>
-            <circle cx="246" cy="78" r="2"/>
+            <rect x="-2" y="4" width="44" height="7" rx="2.5" fill="#5c95b8"/>
+            <rect x="17" y="4" width="6" height="32" fill="#fdf8ee"/>
+            <path d="M20 4 C13 -4, 7 2, 16 4 M20 4 C27 -4, 33 2, 24 4" fill="none" stroke="#fdf8ee" stroke-width="2.5" stroke-linecap="round"/>
           </g>
         </svg>
 
-        <!-- 動態掛載在樹上的願望吊飾層 -->
+        <!-- 樹上願望吊飾層 -->
         <div id="tree-ornaments-layer" class="absolute inset-0"></div>
       </div>
 
-      <!-- 願望清單 -->
-      <div class="bg-camp-cream text-camp-text rounded-3xl p-4 shadow-cozy border-2 border-camp-wood/60 mt-3 mb-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-black text-base text-camp-text">大家的願望清單</h3>
-          <span id="wish-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-camp-bg text-camp-gold">0 個願望</span>
-        </div>
-        <div id="wish-list-container" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-          <!-- JS 動態生成 -->
-        </div>
-      </div>
-
-      <!-- 底部三個操作按鈕 -->
-      <div class="grid grid-cols-3 gap-2 pb-4">
-        <button id="btn-back-write" class="py-3 px-2 rounded-2xl bg-camp-berry hover:bg-red-700 text-white font-bold text-xs shadow-md active:scale-95 transition-all">
+      <!-- 樹下方操作按鈕 -->
+      <div class="grid grid-cols-3 gap-2 mt-3 mb-5">
+        <button id="btn-back-write" class="py-2.5 px-2 rounded-2xl bg-camp-berry hover:bg-red-700 active:scale-95 text-white font-bold text-xs shadow-md transition-all">
           回去寫願望
         </button>
-        <button id="btn-copy-tree-code" class="py-3 px-2 rounded-2xl bg-camp-gold hover:bg-yellow-400 text-camp-text font-black text-xs shadow-md active:scale-95 transition-all">
+        <button id="btn-copy-tree-code" class="py-2.5 px-2 rounded-2xl bg-camp-gold hover:bg-amber-400 active:scale-95 text-camp-text font-black text-xs shadow-md transition-all">
           複製房間代碼
         </button>
-        <button id="btn-back-home" class="py-3 px-2 rounded-2xl bg-camp-leaf hover:bg-emerald-900 border border-camp-cream/30 text-camp-cream font-bold text-xs shadow-md active:scale-95 transition-all">
+        <button id="btn-back-home" class="py-2.5 px-2 rounded-2xl bg-camp-leaf hover:bg-camp-dark active:scale-95 text-camp-cream border border-camp-wood/50 font-bold text-xs shadow-md transition-all">
           回到首頁
         </button>
+      </div>
+
+      <!-- 願望清單區 -->
+      <div class="bg-camp-cream text-camp-text rounded-3xl p-4 shadow-cozy border-2 border-camp-wood/60">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="font-black text-base text-camp-text">大家的聖誕願望</h3>
+          <span id="wish-count-badge" class="px-2.5 py-0.5 rounded-full bg-camp-gold/40 text-camp-woodDark text-xs font-bold">0 個願望</span>
+        </div>
+        <div id="wish-list-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <!-- JS 動態生成 -->
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- 點擊樹上吊飾後顯示的願望卡片 Modal -->
-  <div id="wish-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-5">
-    <div class="bg-camp-cream text-camp-text rounded-3xl p-6 w-full max-w-xs text-center shadow-cozy border-4 border-camp-wood relative animate-[fadeIn_0.25s_ease-out]">
-      <div id="modal-icon-wrap" class="w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-inner border border-camp-wood/30"></div>
-      <p class="text-xs font-bold text-camp-woodDark tracking-wider mb-1">來自</p>
-      <h4 id="modal-author" class="text-xl font-black text-camp-text mb-3">暱稱</h4>
-      <div class="bg-white rounded-2xl p-4 border border-camp-wood/40 mb-5">
-        <p id="modal-text" class="text-sm leading-relaxed text-camp-text font-medium"></p>
+  <!-- 點擊樹上吊飾後顯示的願望彈窗 (Modal) -->
+  <div id="wish-modal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-5">
+    <div class="bg-camp-cream text-camp-text rounded-3xl p-6 w-full max-w-xs shadow-cozy border-2 border-camp-gold text-center relative">
+      <div id="modal-icon-wrap" class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-white border border-camp-wood/40 flex items-center justify-center shadow-sm"></div>
+      <p class="text-xs font-bold text-camp-woodDark mb-1">來自 <span id="modal-author" class="text-camp-berry font-black">小鹿</span> 的願望</p>
+      <div class="bg-white rounded-2xl p-4 border border-camp-wood/40 my-3">
+        <p id="modal-text" class="text-sm font-bold text-camp-text leading-relaxed break-words"></p>
       </div>
       <button id="btn-close-modal" class="w-full py-2.5 rounded-2xl bg-camp-bg text-camp-cream font-bold text-sm active:scale-95 transition-all">
-        收下這份祝福
+        收起願望
       </button>
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // ===========================
-    // 全域設定、狀態與工具函式
+    // 全域設定、狀態與雲端初始化
     // ===========================
-    const STORAGE_KEY = 'camping_christmas_wish_rooms_v1';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let app = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeWishes = null;
+
     let currentRoomCode = '';
+    let currentRoomName = '';
     let currentNickname = '';
     let selectedIcon = 'snowman';
+    let currentWishes = [];
+
+    async function initCloud() {
+      if (!firebaseConfig) {
+        console.warn('找不到雲端設定，將無法進行跨裝置同步。');
+        return;
+      }
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        // 預設建立示範房間 1225
+        const demoRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', '1225');
+        const demoSnap = await getDoc(demoRef);
+        if (!demoSnap.exists()) {
+          await setDoc(demoRef, { name: '森林營火夜', createdAt: Date.now() });
+          const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wish_items');
+          await addDoc(wishesCol, {
+            roomCode: '1225',
+            author: '小鹿',
+            text: '希望明年平安健康，天天開心！',
+            icon: 'snowman',
+            jitterX: 0,
+            jitterY: 0,
+            createdAt: Date.now() - 2000
+          });
+          await addDoc(wishesCol, {
+            roomCode: '1225',
+            author: '營火長',
+            text: '期待和大家一起去露營看雪',
+            icon: 'gingerbread',
+            jitterX: 1,
+            jitterY: 0,
+            createdAt: Date.now() - 1000
+          });
+        }
+      } catch (err) {
+        console.error('雲端初始化失敗:', err);
+      }
+    }
 
     // 8 個聖誕圖案（原生彩色 Emoji + 精緻薑餅人 SVG）
     const ICONS = [
@@ -621,20 +673,6 @@
       { x: 28, y: 58 }, { x: 43, y: 57 }, { x: 57, y: 58 }, { x: 72, y: 59 },
       { x: 24, y: 71 }, { x: 38, y: 70 }, { x: 52, y: 71 }, { x: 66, y: 70 }, { x: 78, y: 72 },
     ];
-
-    function getAllRooms() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveAllRooms(rooms) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(rooms));
-      } catch (e) {}
-    }
 
     function showPage(pageId) {
       document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
@@ -716,21 +754,54 @@
     }
 
     // ===========================
+    // 即時監聽當前房間願望
+    // ===========================
+    function subscribeToRoomWishes(roomCode) {
+      if (unsubscribeWishes) {
+        unsubscribeWishes();
+        unsubscribeWishes = null;
+      }
+      if (!db || !currentUser) return;
+
+      const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wish_items');
+      unsubscribeWishes = onSnapshot(
+        wishesCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data.roomCode === roomCode) {
+              list.push({ id: docSnap.id, ...data });
+            }
+          });
+          // 依建立時間在前端排序
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          currentWishes = list;
+          // 如果目前在聖誕樹頁面，立即重新渲染
+          if (document.getElementById('page-tree').classList.contains('active')) {
+            drawTreeWishes();
+          }
+        },
+        (error) => {
+          console.error('即時同步錯誤:', error);
+          showToast('同步願望時發生一點問題，請稍後再試');
+        }
+      );
+    }
+
+    // ===========================
     // 進入寫願望頁 & 渲染聖誕樹頁
     // ===========================
     function enterWritePage() {
-      const rooms = getAllRooms();
-      const room = rooms[currentRoomCode];
       document.getElementById('write-nickname').textContent = currentNickname;
-      document.getElementById('write-room-name').textContent = room ? room.name : '聖誕露營小屋';
+      document.getElementById('write-room-name').textContent = currentRoomName || `聖誕小屋 ${currentRoomCode}`;
       document.getElementById('write-room-code').textContent = currentRoomCode;
+      subscribeToRoomWishes(currentRoomCode);
       showPage('page-write');
     }
 
-    function renderTreePage() {
-      const rooms = getAllRooms();
-      const room = rooms[currentRoomCode] || { name: '聖誕露營小屋', wishes: [] };
-      document.getElementById('tree-room-name').textContent = room.name;
+    function drawTreeWishes() {
+      document.getElementById('tree-room-name').textContent = currentRoomName || `聖誕小屋 ${currentRoomCode}`;
       document.getElementById('tree-room-code').textContent = currentRoomCode;
 
       const ornamentLayer = document.getElementById('tree-ornaments-layer');
@@ -739,7 +810,7 @@
       const listContainer = document.getElementById('wish-list-container');
       listContainer.innerHTML = '';
 
-      const wishes = room.wishes || [];
+      const wishes = currentWishes || [];
       document.getElementById('wish-count-badge').textContent = `${wishes.length} 個願望`;
 
       if (wishes.length === 0) {
@@ -788,7 +859,10 @@
         item.addEventListener('click', () => openWishModal(wish, iconMarkup));
         listContainer.appendChild(item);
       });
+    }
 
+    function renderTreePage() {
+      drawTreeWishes();
       showPage('page-tree');
     }
 
@@ -810,46 +884,56 @@
     // ===========================
     // 事件綁定
     // ===========================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       initSnow();
       initPickers();
-      // 預設放一個示範房間 1225 方便直接體驗
-      const rooms = getAllRooms();
-      if (!rooms['1225']) {
-        rooms['1225'] = {
-          name: '森林營火夜',
-          wishes: [
-            { author: '小鹿', text: '希望明年平安健康，天天開心！', icon: 'snowman', jitterX: 0, jitterY: 0 },
-            { author: '營火長', text: '期待和大家一起去露營看雪', icon: 'gingerbread', jitterX: 1, jitterY: 0 },
-          ]
-        };
-        saveAllRooms(rooms);
-      }
+      await initCloud();
 
       // 創建房間
-      document.getElementById('btn-create-room').addEventListener('click', () => {
+      document.getElementById('btn-create-room').addEventListener('click', async () => {
         const nickname = document.getElementById('create-nickname').value.trim();
         const roomName = document.getElementById('create-room-name').value.trim();
         if (!nickname || !roomName) {
           showToast('請輸入暱稱和房間名稱喔！');
           return;
         }
-        const allRooms = getAllRooms();
-        let code = '';
-        do {
-          code = String(Math.floor(1000 + Math.random() * 9000));
-        } while (allRooms[code]);
+        if (!db || !currentUser) {
+          showToast('正在連線中，請稍後再試！');
+          return;
+        }
+        const btn = document.getElementById('btn-create-room');
+        btn.disabled = true;
+        btn.textContent = '建立中...';
+        try {
+          let code = '';
+          let exists = true;
+          let attempts = 0;
+          while (exists && attempts < 10) {
+            code = String(Math.floor(1000 + Math.random() * 9000));
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
+            const snap = await getDoc(roomRef);
+            exists = snap.exists();
+            attempts++;
+          }
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
+          await setDoc(roomRef, { name: roomName, createdAt: Date.now() });
 
-        allRooms[code] = { name: roomName, wishes: [] };
-        saveAllRooms(allRooms);
+          currentRoomCode = code;
+          currentRoomName = roomName;
+          currentNickname = nickname;
+          subscribeToRoomWishes(code);
 
-        currentRoomCode = code;
-        currentNickname = nickname;
-
-        document.getElementById('created-room-title').textContent = roomName;
-        document.getElementById('created-room-code').textContent = code;
-        document.getElementById('created-room-card').classList.remove('hidden');
-        showToast(`房間創建成功！代碼 ${code}`);
+          document.getElementById('created-room-title').textContent = roomName;
+          document.getElementById('created-room-code').textContent = code;
+          document.getElementById('created-room-card').classList.remove('hidden');
+          showToast(`房間創建成功！代碼 ${code}`);
+        } catch (err) {
+          console.error(err);
+          showToast('建立房間失敗，請再試一次');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '創建房間';
+        }
       });
 
       document.getElementById('btn-copy-created-code').addEventListener('click', () => {
@@ -861,22 +945,41 @@
       });
 
       // 加入房間
-      document.getElementById('btn-join-room').addEventListener('click', () => {
+      document.getElementById('btn-join-room').addEventListener('click', async () => {
         const nickname = document.getElementById('join-nickname').value.trim();
         const code = document.getElementById('join-room-code').value.trim();
         if (!nickname || !/^\d{4}$/.test(code)) {
           showToast('請輸入暱稱與 4 位數房間代碼喔！');
           return;
         }
-        const allRooms = getAllRooms();
-        if (!allRooms[code]) {
-          allRooms[code] = { name: `聖誕小屋 ${code}`, wishes: [] };
-          saveAllRooms(allRooms);
-          showToast(`已為你開啟房間 ${code}！`);
+        if (!db || !currentUser) {
+          showToast('正在連線中，請稍後再試！');
+          return;
         }
-        currentRoomCode = code;
-        currentNickname = nickname;
-        enterWritePage();
+        const btn = document.getElementById('btn-join-room');
+        btn.disabled = true;
+        btn.textContent = '加入中...';
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
+          const snap = await getDoc(roomRef);
+          if (!snap.exists()) {
+            const defaultName = `聖誕小屋 ${code}`;
+            await setDoc(roomRef, { name: defaultName, createdAt: Date.now() });
+            currentRoomName = defaultName;
+            showToast(`已為你開啟房間 ${code}！`);
+          } else {
+            currentRoomName = snap.data().name || `聖誕小屋 ${code}`;
+          }
+          currentRoomCode = code;
+          currentNickname = nickname;
+          enterWritePage();
+        } catch (err) {
+          console.error(err);
+          showToast('加入房間失敗，請再試一次');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '加入房間';
+        }
       });
 
       // 願望字數統計
@@ -886,28 +989,41 @@
       });
 
       // 送出願望
-      document.getElementById('btn-submit-wish').addEventListener('click', () => {
+      document.getElementById('btn-submit-wish').addEventListener('click', async () => {
         const text = wishInput.value.trim();
         if (!text) {
           showToast('先寫下一個聖誕願望吧！');
           return;
         }
-        const allRooms = getAllRooms();
-        if (!allRooms[currentRoomCode]) {
-          allRooms[currentRoomCode] = { name: `聖誕小屋 ${currentRoomCode}`, wishes: [] };
+        if (!db || !currentUser) {
+          showToast('正在連線中，請稍後再試！');
+          return;
         }
-        allRooms[currentRoomCode].wishes.push({
-          author: currentNickname || '神秘旅人',
-          text,
-          icon: selectedIcon,
-          jitterX: Math.round((Math.random() - 0.5) * 4),
-          jitterY: Math.round((Math.random() - 0.5) * 3),
-        });
-        saveAllRooms(allRooms);
-        wishInput.value = '';
-        document.getElementById('wish-char-count').textContent = '0';
-        showToast('願望已經掛上聖誕樹囉！');
-        renderTreePage();
+        const btn = document.getElementById('btn-submit-wish');
+        btn.disabled = true;
+        btn.textContent = '掛上中...';
+        try {
+          const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wish_items');
+          await addDoc(wishesCol, {
+            roomCode: currentRoomCode,
+            author: currentNickname || '神秘旅人',
+            text,
+            icon: selectedIcon,
+            jitterX: Math.round((Math.random() - 0.5) * 4),
+            jitterY: Math.round((Math.random() - 0.5) * 3),
+            createdAt: Date.now()
+          });
+          wishInput.value = '';
+          document.getElementById('wish-char-count').textContent = '0';
+          showToast('願望已經掛上聖誕樹囉！');
+          renderTreePage();
+        } catch (err) {
+          console.error(err);
+          showToast('送出願望失敗，請再試一次');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '掛上我的願望';
+        }
       });
 
       // 頁面跳轉按鈕
