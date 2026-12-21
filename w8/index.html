@@ -183,6 +183,10 @@
         <p class="text-sm text-camp-cream/80 mt-2">
           點起營火，把今年的暖心願望掛上同一棵樹
         </p>
+        <div id="sync-status-badge" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-camp-dark/70 border border-camp-wood/40 text-[11px] font-bold text-camp-cream/80">
+          <span class="w-2 h-2 rounded-full bg-camp-gold animate-pulse"></span>
+          <span>正在確認連線狀態...</span>
+        </div>
       </header>
 
       <!-- 兩個並排選項卡片 (兩欄並排) -->
@@ -921,10 +925,39 @@
       initPickers();
 
       // 啟動雲端並等待完成（不阻塞 UI，點擊按鈕時才會確認）
-      const cloudReadyPromise = initCloud().catch(err => {
-        console.error('雲端初始化失敗，自動切換為本機模式:', err);
-        useLocalMode = true;
-      });
+      const syncBadge = document.getElementById('sync-status-badge');
+      const cloudReadyPromise = initCloud()
+        .catch(err => {
+          console.error('雲端初始化失敗，自動切換為本機模式:', err);
+          useLocalMode = true;
+        })
+        .finally(() => {
+          if (!syncBadge) return;
+          if (!useLocalMode && db && currentUser) {
+            syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>雲端即時同步中</span>`;
+          } else {
+            syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>單機模式（不同手機無法同步）</span>`;
+          }
+        });
+
+      // 若網址帶有 ?room=1225，自動填入加入房間欄位
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomFromUrl = urlParams.get('room');
+      if (roomFromUrl && /^\d{4}$/.test(roomFromUrl)) {
+        const joinCodeInput = document.getElementById('join-room-code');
+        if (joinCodeInput) joinCodeInput.value = roomFromUrl;
+      }
+
+      // 複製時可選擇附帶房間連結，讓朋友一點開就帶入相同房間代碼
+      function copyRoomShare(code) {
+        try {
+          const shareUrl = new URL(window.location.href);
+          shareUrl.searchParams.set('room', code);
+          copyText(`${shareUrl.toString()} (房間代碼：${code})`);
+        } catch (e) {
+          copyText(code);
+        }
+      }
 
       // 當進入房間時若雲端剛連線完成，確保立刻重新訂閱即時資料
       function ensureCloudReady() {
@@ -998,7 +1031,7 @@
 
       // 複製已創建房間的代碼 / 進入寫願望頁
       document.getElementById('btn-copy-created-code').addEventListener('click', () => {
-        if (currentRoomCode) copyText(currentRoomCode);
+        if (currentRoomCode) copyRoomShare(currentRoomCode);
       });
       document.getElementById('btn-enter-created-room').addEventListener('click', () => {
         if (currentRoomCode) enterWritePage();
@@ -1123,7 +1156,7 @@
       document.getElementById('btn-go-tree').addEventListener('click', renderTreePage);
       document.getElementById('btn-back-write').addEventListener('click', enterWritePage);
       document.getElementById('btn-copy-tree-code').addEventListener('click', () => {
-        if (currentRoomCode) copyText(currentRoomCode);
+        if (currentRoomCode) copyRoomShare(currentRoomCode);
       });
       document.getElementById('btn-back-home').addEventListener('click', () => showPage('page-home'));
 
