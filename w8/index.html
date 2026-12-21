@@ -137,24 +137,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 3D 旋轉舞台 */
-    .tree-stage-perspective {
-      perspective: 1100px;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    .tree-stage-perspective:active {
-      cursor: grabbing;
-    }
-    .tree-rotator {
-      transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-    .tree-rotator.dragging {
-      transition: none;
-    }
-
     /* 選中樣式 */
     .color-btn.selected {
       box-shadow: 0 0 0 3px #fdf8ee, 0 0 0 6px #d4a373;
@@ -351,12 +333,10 @@
           <span>代碼 <span id="tree-room-code">1225</span></span>
         </div>
         <h2 class="text-xl font-black text-camp-cream">點擊樹上的圖案看願望</h2>
-        <p class="text-[11px] text-camp-cream/65 mt-0.5">左右拖曳或滑動，即可旋轉查看聖誕樹</p>
       </div>
 
-      <!-- 聖誕樹主舞台（支援滑鼠拖動 / 手指滑動旋轉） -->
-      <div id="tree-stage" class="tree-stage-perspective relative w-full max-w-[360px] mx-auto my-2 select-none" style="aspect-ratio: 360 / 430;">
-        <div id="tree-rotator" class="tree-rotator relative w-full h-full">
+      <!-- 聖誕樹主舞台 -->
+      <div id="tree-stage" class="relative w-full max-w-[360px] mx-auto my-2 select-none" style="aspect-ratio: 360 / 430;">
         <!-- 寫實立體松針聖誕樹 SVG（多層陰影、松針紋理、發光燈串、發光星星、枝葉積雪、真實投影） -->
         <svg viewBox="0 0 360 430" class="w-full h-full drop-shadow-2xl pointer-events-none" xmlns="http://www.w3.org/2000/svg">
             <radialGradient id="treeHalo" cx="50%" cy="42%" r="52%">
@@ -554,19 +534,6 @@
 
         <!-- 動態掛載在樹上的願望吊飾層 -->
         <div id="tree-ornaments-layer" class="absolute inset-0"></div>
-        </div>
-      </div>
-
-      <!-- 左右旋轉控制按鈕 -->
-      <div class="flex items-center justify-center gap-3 my-2">
-        <button id="btn-rotate-left" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-camp-leaf/90 hover:bg-emerald-900 border border-camp-gold/50 text-camp-cream font-bold text-xs shadow-md active:scale-95 transition-all">
-          <span>↺</span>
-          <span>向左轉</span>
-        </button>
-        <button id="btn-rotate-right" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-camp-leaf/90 hover:bg-emerald-900 border border-camp-gold/50 text-camp-cream font-bold text-xs shadow-md active:scale-95 transition-all">
-          <span>向右轉</span>
-          <span>↻</span>
-        </button>
       </div>
 
       <!-- 願望清單 -->
@@ -619,7 +586,6 @@
     let currentRoomCode = '';
     let currentNickname = '';
     let selectedIcon = 'snowman';
-    let treeRotationY = 0;
 
     // 8 個聖誕圖案（原生彩色 Emoji + 精緻薑餅人 SVG）
     const ICONS = [
@@ -749,75 +715,6 @@
       });
     }
 
-    function updateTreeRotation() {
-      const rotator = document.getElementById('tree-rotator');
-      if (rotator) {
-        rotator.style.transform = `rotateY(${treeRotationY}deg)`;
-      }
-    }
-
-    function initTreeRotation() {
-      const stage = document.getElementById('tree-stage');
-      const rotator = document.getElementById('tree-rotator');
-      if (!stage || !rotator) return;
-
-      let isDragging = false;
-      let startX = 0;
-      let startAngle = 0;
-      let movedDistance = 0;
-
-      const onStart = (clientX) => {
-        isDragging = true;
-        startX = clientX;
-        startAngle = treeRotationY;
-        movedDistance = 0;
-        rotator.classList.add('dragging');
-      };
-
-      const onMove = (clientX) => {
-        if (!isDragging) return;
-        const deltaX = clientX - startX;
-        movedDistance = Math.max(movedDistance, Math.abs(deltaX));
-        treeRotationY = startAngle + deltaX * 0.65;
-        updateTreeRotation();
-      };
-
-      const onEnd = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        rotator.classList.remove('dragging');
-        if (movedDistance > 6) {
-          stage.dataset.justDragged = '1';
-          setTimeout(() => { stage.dataset.justDragged = '0'; }, 80);
-        }
-      };
-
-      // 滑鼠拖動事件
-      stage.addEventListener('mousedown', (e) => onStart(e.clientX));
-      window.addEventListener('mousemove', (e) => onMove(e.clientX));
-      window.addEventListener('mouseup', onEnd);
-
-      // 手指滑動事件
-      stage.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) onStart(e.touches[0].clientX);
-      }, { passive: true });
-      stage.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1) onMove(e.touches[0].clientX);
-      }, { passive: true });
-      stage.addEventListener('touchend', onEnd);
-      stage.addEventListener('touchcancel', onEnd);
-
-      // 向左轉 / 向右轉按鈕
-      document.getElementById('btn-rotate-left').addEventListener('click', () => {
-        treeRotationY -= 30;
-        updateTreeRotation();
-      });
-      document.getElementById('btn-rotate-right').addEventListener('click', () => {
-        treeRotationY += 30;
-        updateTreeRotation();
-      });
-    }
-
     // ===========================
     // 進入寫願望頁 & 渲染聖誕樹頁
     // ===========================
@@ -871,8 +768,6 @@
           <span class="mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-camp-cream/95 text-camp-text shadow border border-camp-wood/50 whitespace-nowrap max-w-[76px] truncate">${escapeHtml(shortName)}</span>
         `;
         ornament.addEventListener('click', () => {
-          const stage = document.getElementById('tree-stage');
-          if (stage && stage.dataset.justDragged === '1') return;
           openWishModal(wish, iconMarkup);
         });
         ornamentLayer.appendChild(ornament);
@@ -918,7 +813,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       initSnow();
       initPickers();
-      initTreeRotation();
       // 預設放一個示範房間 1225 方便直接體驗
       const rooms = getAllRooms();
       if (!rooms['1225']) {
