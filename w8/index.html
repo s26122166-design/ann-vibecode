@@ -585,6 +585,7 @@
     let auth = null;
     let currentUser = null;
     let unsubscribeWishes = null;
+    let useLocalMode = false;
 
     let currentRoomCode = '';
     let currentRoomName = '';
@@ -592,9 +593,34 @@
     let selectedIcon = 'snowman';
     let currentWishes = [];
 
+    // 本機模式備援讀寫工具
+    function getLocalRooms() {
+      try {
+        return JSON.parse(localStorage.getItem('xmas_wish_rooms') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+    function saveLocalRooms(rooms) {
+      try {
+        localStorage.setItem('xmas_wish_rooms', JSON.stringify(rooms));
+      } catch (e) {}
+    }
+
     async function initCloud() {
       if (!firebaseConfig) {
-        console.warn('找不到雲端設定，將無法進行跨裝置同步。');
+        useLocalMode = true;
+        const rooms = getLocalRooms();
+        if (!rooms['1225']) {
+          rooms['1225'] = {
+            name: '森林營火夜',
+            wishes: [
+              { id: 'demo1', roomCode: '1225', author: '小鹿', text: '希望明年平安健康，天天開心！', icon: 'snowman', jitterX: 0, jitterY: 0, createdAt: Date.now() - 2000 },
+              { id: 'demo2', roomCode: '1225', author: '營火長', text: '期待和大家一起去露營看雪', icon: 'gingerbread', jitterX: 1, jitterY: 0, createdAt: Date.now() - 1000 }
+            ]
+          };
+          saveLocalRooms(rooms);
+        }
         return;
       }
       try {
@@ -635,7 +661,8 @@
           });
         }
       } catch (err) {
-        console.error('雲端初始化失敗:', err);
+        console.error('雲端初始化失敗，自動切換為本機模式:', err);
+        useLocalMode = true;
       }
     }
 
@@ -760,6 +787,11 @@
       if (unsubscribeWishes) {
         unsubscribeWishes();
         unsubscribeWishes = null;
+      }
+      if (useLocalMode) {
+        const rooms = getLocalRooms();
+        currentWishes = (rooms[roomCode] && rooms[roomCode].wishes) ? rooms[roomCode].wishes : [];
+        return;
       }
       if (!db || !currentUser) return;
 
@@ -897,6 +929,26 @@
           showToast('請輸入暱稱和房間名稱喔！');
           return;
         }
+        if (useLocalMode) {
+          const rooms = getLocalRooms();
+          let code = String(Math.floor(1000 + Math.random() * 9000));
+          while (rooms[code]) {
+            code = String(Math.floor(1000 + Math.random() * 9000));
+          }
+          rooms[code] = { name: roomName, wishes: [], createdAt: Date.now() };
+          saveLocalRooms(rooms);
+
+          currentRoomCode = code;
+          currentRoomName = roomName;
+          currentNickname = nickname;
+          subscribeToRoomWishes(code);
+
+          document.getElementById('created-room-title').textContent = roomName;
+          document.getElementById('created-room-code').textContent = code;
+          document.getElementById('created-room-card').classList.remove('hidden');
+          showToast(`房間創建成功！代碼 ${code}`);
+          return;
+        }
         if (!db || !currentUser) {
           showToast('正在連線中，請稍後再試！');
           return;
@@ -905,17 +957,16 @@
         btn.disabled = true;
         btn.textContent = '建立中...';
         try {
-          let code = '';
-          let exists = true;
-          let attempts = 0;
-          while (exists && attempts < 10) {
+          let code = String(Math.floor(1000 + Math.random() * 9000));
+          let roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
+          let snap = await getDoc(roomRef);
+          let tries = 0;
+          while (snap.exists() && tries < 10) {
             code = String(Math.floor(1000 + Math.random() * 9000));
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
-            const snap = await getDoc(roomRef);
-            exists = snap.exists();
-            attempts++;
+            roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
+            snap = await getDoc(roomRef);
+            tries++;
           }
-          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
           await setDoc(roomRef, { name: roomName, createdAt: Date.now() });
 
           currentRoomCode = code;
@@ -929,7 +980,7 @@
           showToast(`房間創建成功！代碼 ${code}`);
         } catch (err) {
           console.error(err);
-          showToast('建立房間失敗，請再試一次');
+          showToast('建立房間失敗，請稍後再試');
         } finally {
           btn.disabled = false;
           btn.textContent = '創建房間';
@@ -950,6 +1001,19 @@
         const code = document.getElementById('join-room-code').value.trim();
         if (!nickname || !/^\d{4}$/.test(code)) {
           showToast('請輸入暱稱與 4 位數房間代碼喔！');
+          return;
+        }
+        if (useLocalMode) {
+          const rooms = getLocalRooms();
+          if (!rooms[code]) {
+            rooms[code] = { name: `聖誕小屋 ${code}`, wishes: [], createdAt: Date.now() };
+            saveLocalRooms(rooms);
+            showToast(`已為你開啟房間 ${code}！`);
+          }
+          currentRoomCode = code;
+          currentRoomName = rooms[code].name || `聖誕小屋 ${code}`;
+          currentNickname = nickname;
+          enterWritePage();
           return;
         }
         if (!db || !currentUser) {
@@ -975,14 +1039,14 @@
           enterWritePage();
         } catch (err) {
           console.error(err);
-          showToast('加入房間失敗，請再試一次');
+          showToast('加入房間失敗，請稍後再試');
         } finally {
           btn.disabled = false;
           btn.textContent = '加入房間';
         }
       });
 
-      // 願望字數統計
+      // 字數計算
       const wishInput = document.getElementById('wish-input');
       wishInput.addEventListener('input', () => {
         document.getElementById('wish-char-count').textContent = wishInput.value.length;
@@ -993,6 +1057,30 @@
         const text = wishInput.value.trim();
         if (!text) {
           showToast('先寫下一個聖誕願望吧！');
+          return;
+        }
+        if (useLocalMode) {
+          const rooms = getLocalRooms();
+          if (!rooms[currentRoomCode]) {
+            rooms[currentRoomCode] = { name: currentRoomName || `聖誕小屋 ${currentRoomCode}`, wishes: [] };
+          }
+          const newWish = {
+            id: 'local_' + Date.now(),
+            roomCode: currentRoomCode,
+            author: currentNickname || '神秘旅人',
+            text,
+            icon: selectedIcon,
+            jitterX: Math.round((Math.random() - 0.5) * 4),
+            jitterY: Math.round((Math.random() - 0.5) * 3),
+            createdAt: Date.now()
+          };
+          rooms[currentRoomCode].wishes.push(newWish);
+          saveLocalRooms(rooms);
+          currentWishes = rooms[currentRoomCode].wishes;
+          wishInput.value = '';
+          document.getElementById('wish-char-count').textContent = '0';
+          showToast('願望已經掛上聖誕樹囉！');
+          renderTreePage();
           return;
         }
         if (!db || !currentUser) {
@@ -1019,7 +1107,7 @@
           renderTreePage();
         } catch (err) {
           console.error(err);
-          showToast('送出願望失敗，請再試一次');
+          showToast('送出願望失敗，請稍後再試');
         } finally {
           btn.disabled = false;
           btn.textContent = '掛上我的願望';
