@@ -916,10 +916,17 @@
     // ===========================
     // 事件綁定
     // ===========================
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
       initSnow();
       initPickers();
-      await initCloud();
+      // 不再使用 await 卡住按鈕綁定，讓頁面與按鈕立即可以點擊
+      initCloud().catch(err => {
+        console.error('雲端初始化失敗，自動切換為本機模式:', err);
+        useLocalMode = true;
+      });
+
+      // 輔助函式：判斷目前是否應走本機模式
+      const isLocal = () => useLocalMode || !db || !currentUser;
 
       // 創建房間
       document.getElementById('btn-create-room').addEventListener('click', async () => {
@@ -929,7 +936,8 @@
           showToast('請輸入暱稱和房間名稱喔！');
           return;
         }
-        if (useLocalMode) {
+        if (isLocal()) {
+          useLocalMode = true;
           const rooms = getLocalRooms();
           let code = String(Math.floor(1000 + Math.random() * 9000));
           while (rooms[code]) {
@@ -947,10 +955,6 @@
           document.getElementById('created-room-code').textContent = code;
           document.getElementById('created-room-card').classList.remove('hidden');
           showToast(`房間創建成功！代碼 ${code}`);
-          return;
-        }
-        if (!db || !currentUser) {
-          showToast('正在連線中，請稍後再試！');
           return;
         }
         const btn = document.getElementById('btn-create-room');
@@ -1003,7 +1007,8 @@
           showToast('請輸入暱稱與 4 位數房間代碼喔！');
           return;
         }
-        if (useLocalMode) {
+        if (isLocal()) {
+          useLocalMode = true;
           const rooms = getLocalRooms();
           if (!rooms[code]) {
             rooms[code] = { name: `聖誕小屋 ${code}`, wishes: [], createdAt: Date.now() };
@@ -1014,10 +1019,6 @@
           currentRoomName = rooms[code].name || `聖誕小屋 ${code}`;
           currentNickname = nickname;
           enterWritePage();
-          return;
-        }
-        if (!db || !currentUser) {
-          showToast('正在連線中，請稍後再試！');
           return;
         }
         const btn = document.getElementById('btn-join-room');
@@ -1059,7 +1060,8 @@
           showToast('先寫下一個聖誕願望吧！');
           return;
         }
-        if (useLocalMode) {
+        if (isLocal()) {
+          useLocalMode = true;
           const rooms = getLocalRooms();
           if (!rooms[currentRoomCode]) {
             rooms[currentRoomCode] = { name: currentRoomName || `聖誕小屋 ${currentRoomCode}`, wishes: [] };
@@ -1081,10 +1083,6 @@
           document.getElementById('wish-char-count').textContent = '0';
           showToast('願望已經掛上聖誕樹囉！');
           renderTreePage();
-          return;
-        }
-        if (!db || !currentUser) {
-          showToast('正在連線中，請稍後再試！');
           return;
         }
         const btn = document.getElementById('btn-submit-wish');
