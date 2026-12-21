@@ -919,14 +919,17 @@
     document.addEventListener('DOMContentLoaded', () => {
       initSnow();
       initPickers();
-      // 不再使用 await 卡住按鈕綁定，讓頁面與按鈕立即可以點擊
-      initCloud().catch(err => {
+
+      // 啟動雲端並等待完成（不阻塞 UI，點擊按鈕時才會確認）
+      const cloudReadyPromise = initCloud().catch(err => {
         console.error('雲端初始化失敗，自動切換為本機模式:', err);
         useLocalMode = true;
       });
 
-      // 輔助函式：判斷目前是否應走本機模式
-      const isLocal = () => useLocalMode || !db || !currentUser;
+      // 當進入房間時若雲端剛連線完成，確保立刻重新訂閱即時資料
+      function ensureCloudReady() {
+        return !!(db && currentUser && !useLocalMode);
+      }
 
       // 創建房間
       document.getElementById('btn-create-room').addEventListener('click', async () => {
@@ -936,7 +939,8 @@
           showToast('請輸入暱稱和房間名稱喔！');
           return;
         }
-        if (isLocal()) {
+        await cloudReadyPromise;
+        if (!ensureCloudReady()) {
           useLocalMode = true;
           const rooms = getLocalRooms();
           let code = String(Math.floor(1000 + Math.random() * 9000));
@@ -954,9 +958,10 @@
           document.getElementById('created-room-title').textContent = roomName;
           document.getElementById('created-room-code').textContent = code;
           document.getElementById('created-room-card').classList.remove('hidden');
-          showToast(`房間創建成功！代碼 ${code}`);
+          showToast(`房間創建成功！代碼 ${code}（單機模式）`);
           return;
         }
+
         const btn = document.getElementById('btn-create-room');
         btn.disabled = true;
         btn.textContent = '建立中...';
@@ -964,12 +969,12 @@
           let code = String(Math.floor(1000 + Math.random() * 9000));
           let roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
           let snap = await getDoc(roomRef);
-          let tries = 0;
-          while (snap.exists() && tries < 10) {
+          let guard = 0;
+          while (snap.exists() && guard < 10) {
             code = String(Math.floor(1000 + Math.random() * 9000));
             roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'wish_rooms', code);
             snap = await getDoc(roomRef);
-            tries++;
+            guard++;
           }
           await setDoc(roomRef, { name: roomName, createdAt: Date.now() });
 
@@ -984,19 +989,19 @@
           showToast(`房間創建成功！代碼 ${code}`);
         } catch (err) {
           console.error(err);
-          showToast('建立房間失敗，請稍後再試');
+          showToast('創建房間失敗，請稍後再試');
         } finally {
           btn.disabled = false;
           btn.textContent = '創建房間';
         }
       });
 
+      // 複製已創建房間的代碼 / 進入寫願望頁
       document.getElementById('btn-copy-created-code').addEventListener('click', () => {
         if (currentRoomCode) copyText(currentRoomCode);
       });
-
       document.getElementById('btn-enter-created-room').addEventListener('click', () => {
-        enterWritePage();
+        if (currentRoomCode) enterWritePage();
       });
 
       // 加入房間
@@ -1007,13 +1012,14 @@
           showToast('請輸入暱稱與 4 位數房間代碼喔！');
           return;
         }
-        if (isLocal()) {
+        await cloudReadyPromise;
+        if (!ensureCloudReady()) {
           useLocalMode = true;
           const rooms = getLocalRooms();
           if (!rooms[code]) {
             rooms[code] = { name: `聖誕小屋 ${code}`, wishes: [], createdAt: Date.now() };
             saveLocalRooms(rooms);
-            showToast(`已為你開啟房間 ${code}！`);
+            showToast(`已為你開啟房間 ${code}（單機模式）`);
           }
           currentRoomCode = code;
           currentRoomName = rooms[code].name || `聖誕小屋 ${code}`;
@@ -1060,7 +1066,8 @@
           showToast('先寫下一個聖誕願望吧！');
           return;
         }
-        if (isLocal()) {
+        await cloudReadyPromise;
+        if (!ensureCloudReady()) {
           useLocalMode = true;
           const rooms = getLocalRooms();
           if (!rooms[currentRoomCode]) {
@@ -1081,7 +1088,7 @@
           currentWishes = rooms[currentRoomCode].wishes;
           wishInput.value = '';
           document.getElementById('wish-char-count').textContent = '0';
-          showToast('願望已經掛上聖誕樹囉！');
+          showToast('願望已經掛上聖誕樹囉！（單機模式）');
           renderTreePage();
           return;
         }
